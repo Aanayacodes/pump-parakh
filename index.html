@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PumpParakh – Measure it. Improve it. Prove it.</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body class="mode-demo">
+<aside class="side">
+  <div class="brand"><span class="logo">PP</span><div><b>PumpParakh</b><small>Measure it. Improve it. Prove it.</small></div></div>
+  <nav id="nav">
+    <button data-nav="dashboard">Dashboard</button>
+    <button data-nav="assess">New assessment</button>
+    <button data-nav="calc">Performance calculator</button>
+    <button data-nav="compare">Before &amp; after</button>
+    <button data-nav="reports">Reports</button>
+    <button data-nav="about">About</button>
+    <button data-nav="roadmap">Roadmap</button>
+  </nav>
+  <div class="demo-badge" id="badge"><span id="badgeT">DEMO MODE</span><small id="badgeS">Simulated data only</small></div>
+</aside>
+
+<main>
+<div class="modebar" role="group" aria-label="Data mode">
+  <button data-mode="demo" class="on">Demo Mode</button>
+  <button data-mode="real">Real Field Data</button>
+</div>
+<div class="banner" id="banner"></div>
+
+<section class="view" id="dashboard">
+  <h1>Dashboard</h1>
+  <div class="kpis">
+    <div class="card"><span>Pumps assessed</span><b id="k1"></b></div>
+    <div class="card"><span>Average water per litre (m³/L)</span><b id="k2"></b></div>
+    <div class="card"><span>Assessments</span><b id="k3"></b></div>
+    <div class="card"><span id="k4l">Estimated improvement (simulated)</span><b id="k4"></b></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h2>Performance by assessment (m³/L)</h2><div class="chartbox"><canvas id="dashChart"></canvas></div></div>
+    <div class="card"><h2>Recent assessments</h2><div class="scroll"><table id="hist"></table></div></div>
+  </div>
+</section>
+
+<section class="view" id="assess">
+  <h1>New pump assessment</h1>
+  <p class="note sim only-demo">SIMULATED: the fields below hold demonstration inputs. Results are not field measurements.</p>
+  <p class="note only-real">Real Field Data: enter readings from a supervised test. Nothing is pre-filled. Results are idealised estimates, not field-validated.</p>
+  <div class="card">
+    <div class="only-demo"><label>Pump identification<input id="pumpId" value="DEMO-07 · 3-inch diesel (simulated)"></label></div>
+    <div class="fields only-real">
+      <label>Pump ID<input id="rId" maxlength="40" autocomplete="off"></label>
+      <label>Pump name / type<input id="rName" maxlength="60" autocomplete="off"></label>
+      <label>Test date<input id="rDate" type="date"></label>
+      <label>Location<input id="rLoc" maxlength="80" autocomplete="off"></label>
+    </div>
+    <div class="fields" data-fields="cur"></div>
+    <div class="err" id="errA"></div>
+    <div class="row"><button id="save">Save assessment</button><button id="resetIn" class="ghost only-demo">Load demo inputs</button><button id="clearIn" class="ghost only-real">Clear form</button></div>
+  </div>
+  <div class="card"><h2>Live result</h2><div id="liveA"></div></div>
+  <p class="note safety">Safety: fuel measurement and physical pump testing must be carried out by a qualified adult mechanic. The method assumes a suitable horizontal, freely discharging outlet.</p>
+</section>
+
+<section class="view" id="calc">
+  <h1>Performance calculator</h1>
+  <div class="card">
+    <div class="fields" data-fields="cur"></div>
+    <div class="err" id="errC"></div>
+  </div>
+  <div class="card"><h2>Step-by-step working (SI units)</h2><div id="steps"></div></div>
+  <p class="note">Idealised assumptions: the jet leaves a horizontal, freely discharging pipe, the pipe runs full, air drag and jet contraction are ignored, g = 9.81 m/s², and flow is steady over the test. Results need field validation against a measured volume before anyone relies on them.</p>
+</section>
+
+<section class="view" id="compare">
+  <h1>Before &amp; after comparison</h1>
+  <p class="note sim only-demo">Both columns hold SIMULATED data, not experimentally verified results. Edit any value and the chart updates.</p>
+  <p class="note only-real">Real Field Data: enter your own before-repair and after-repair readings. Nothing is pre-filled.</p>
+  <div class="grid2">
+    <div class="card"><h2>Before repair</h2><div class="fields" data-fields="before"></div><div class="err" id="errB"></div></div>
+    <div class="card"><h2>After repair</h2><div class="fields" data-fields="after"></div><div class="err" id="errAf"></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h2>Result</h2><div id="cmpOut"></div></div>
+    <div class="card"><h2>Water per litre of fuel (m³/L)</h2><div class="chartbox"><canvas id="cmpChart"></canvas></div></div>
+  </div>
+</section>
+
+<section class="view" id="reports">
+  <h1>Report</h1>
+  <div class="card noprint">
+    <div class="row">
+      <label>Assessment<select id="repSel"></select></label>
+      <label>Diesel price (₹ per litre, assumption)<input id="price" type="number" step="any" min="0" value="90"></label>
+      <button id="print">Print / Save as PDF</button>
+    </div>
+  </div>
+  <div class="card" id="reportBody"></div>
+</section>
+
+<section class="view" id="about">
+  <h1>About PumpParakh</h1>
+  <div class="card prose">
+    <p>PumpParakh helps farmers and mechanics see how much water an existing diesel irrigation pump delivers per litre of fuel, and whether a repair changed that number.</p>
+    <p>This prototype turns a simple jet measurement (horizontal distance X, vertical drop Y), the pipe diameter, test time and fuel used into cubic metres of water per litre of diesel.</p>
+    <h2>What this prototype does not do</h2>
+    <ul>
+      <li>It does not analyse photos or video. Photo-based jet measurement and its calibration are planned features that need validation.</li>
+      <li>It has no live sensor integration.</li>
+      <li>It has not been tested on real farms. All sample records are simulated.</li>
+    </ul>
+    <p>Built for the Adaptics 2026 Open Innovation Hackathon, Round 2.</p>
+  </div>
+</section>
+
+<section class="view" id="roadmap">
+  <h1>Development roadmap</h1>
+  <div class="card prose">
+    <ul class="road">
+      <li><b>Now: prototype.</b> Manual inputs, idealised calculation, before/after comparison, printable report.</li>
+      <li><b>Next: validation.</b> Compare calculated flow against a measured bucket or tank volume on real pumps, with a mechanic present.</li>
+      <li><b>Then: photo-assisted measurement.</b> Estimate X and Y from a phone photo with a reference scale, with calibration and error bounds.</li>
+      <li><b>Later: pilot.</b> Supervised field trials with mechanics, language support and saved histories per pump.</li>
+      <li><b>Future: offline app.</b> Installable offline version, plus optional fuel-flow sensor input if validation supports it.</li>
+    </ul>
+    <p class="note">Roadmap items are plans, not delivered features.</p>
+  </div>
+</section>
+</main>
+<div id="toast" role="status"></div>
+<script src="script.js"></script>
+</body>
+</html>
